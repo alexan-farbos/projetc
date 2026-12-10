@@ -1,0 +1,36 @@
+# Liste des fichiers que Git ne doit jamais enregistrer.
+
+# --- Python : fichiers fabriqués automatiquement ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Environnement virtuel (se recrée avec requirements.txt) ---
+.venv/
+venv/
+
+# --- Secrets : mots de passe, clés d'API ---
+.env
+*.pem
+kaggle.json
+
+# --- Données : trop lourdes pour GitHub ---
+data/*
+!data/splits.csv
+
+# --- Modèles entraînés et expériences ---
+models/*.onnx
+models/*.pt
+mlruns/
+logs/
+
+# --- Notebooks et outils ---
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# --- Fichiers du Mac et de l'éditeur ---
+.DS_Store
+.vscode/
