@@ -6,3 +6,5 @@ pillow
 ipykernel
 scikit-learn
 pyyaml
+torch
+torchvision
