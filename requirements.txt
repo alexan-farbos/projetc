@@ -4,3 +4,4 @@ pandas
 matplotlib
 pillow
 ipykernel
+scikit-learn
