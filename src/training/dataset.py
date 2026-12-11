@@ -26,6 +26,24 @@ def lister_classes(splits: Path = SPLITS) -> list[str]:
     return classes + [CLASSE_AUTRE]
 
 
+def transformations_entrainement() -> transforms.Compose:
+    """Augmentations appliquées aux images d'entraînement uniquement.
+
+    Recadrage, retournements, rotation, couleurs et flou varient la prise de vue
+    pour rapprocher les photos de laboratoire de photos prises à la main.
+    """
+    return transforms.Compose([
+        transforms.RandomResizedCrop(TAILLE_IMAGE, scale=(0.5, 1.0)),
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomVerticalFlip(),
+        transforms.RandomRotation(30),
+        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.3, hue=0.03),
+        transforms.RandomApply([transforms.GaussianBlur(5, sigma=(0.1, 2.0))], p=0.2),
+        transforms.ToTensor(),
+        transforms.Normalize(MOYENNE, ECART_TYPE),
+    ])
+
+
 def transformations_evaluation() -> transforms.Compose:
     return transforms.Compose([
         transforms.Resize((TAILLE_IMAGE, TAILLE_IMAGE)),
@@ -35,7 +53,7 @@ def transformations_evaluation() -> transforms.Compose:
 
 
 class ImagesPlantes(Dataset):
-    """Images listées dans un CSV (colonnes « chemin » et « classe »).
+    """Images listées dans un CSV (colonne « chemin », et « classe » si elle existe).
 
     csv : data/splits.csv, data/test_terrain.csv...
     split : « train », « val » ou « test » pour filtrer splits.csv ; None pour tout garder.
@@ -50,8 +68,12 @@ class ImagesPlantes(Dataset):
             table = table[table["split"] == split]
         self.chemins = table["chemin"].tolist()
         self.classes = classes
+        # Étiquette -1 pour une image sans classe connue (ex. test des plantes inconnues)
         index_classe = {nom: i for i, nom in enumerate(classes)}
-        self.etiquettes = table["classe"].map(index_classe).tolist()
+        if "classe" in table:
+            self.etiquettes = table["classe"].map(index_classe).fillna(-1).astype(int).tolist()
+        else:
+            self.etiquettes = [-1] * len(table)
         self.racine = Path(racine)
         self.transform = transform or transformations_evaluation()
 

@@ -12,7 +12,7 @@
 ## Avancement
 
 - [x] Semaine 0 : préparation des outils
-- [ ] Semaine 1 : données et modèle de référence
+- [x] Semaine 1 : données et modèle de référence
 - [ ] Semaine 2 : fine-tuning et évaluation
 - [ ] Semaine 3 : API et Docker
 - [ ] Semaine 4 : CI/CD et Azure

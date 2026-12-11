@@ -25,7 +25,9 @@ data/*
 # --- Modèles entraînés et expériences ---
 models/*.onnx
 models/*.pt
+models/*.npz
 mlruns/
+mlflow.db
 logs/
 
 # --- Notebooks et outils ---
