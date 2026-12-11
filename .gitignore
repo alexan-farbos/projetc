@@ -19,6 +19,7 @@ kaggle.json
 # --- Données : trop lourdes pour GitHub ---
 data/*
 !data/splits.csv
+!data/test_terrain.csv
 
 # --- Modèles entraînés et expériences ---
 models/*.onnx

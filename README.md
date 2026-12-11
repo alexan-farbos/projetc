@@ -29,11 +29,22 @@ pip install -r requirements.txt
 kaggle auth login
 kaggle datasets download abdallahalidev/plantvillage-dataset -p data/raw --unzip
 python -m src.data.count_images   # vérifie le nombre de photos par classe
+python -m src.data.make_splits    # découpage 70/15/15 stratifié -> data/splits.csv
 ```
 
-Les données ne sont pas versionnées dans ce dépôt.
+Pour mesurer le comportement du modèle sur de vraies photos, prises hors laboratoire, un **test terrain** est construit à partir de **PlantDoc**. Les noms de classes PlantDoc sont convertis en classes PlantVillage par `configs/classes_mapping.yaml`.
 
-Source : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
+```bash
+git clone --depth 1 https://github.com/pratikkayal/PlantDoc-Dataset data/raw/plantdoc
+python -m src.data.make_field_test   # -> data/test_terrain.csv
+```
+
+Les images ne sont pas versionnées dans ce dépôt : seules les listes `data/splits.csv` et `data/test_terrain.csv` le sont.
+
+Sources :
+
+- PlantVillage : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
+- PlantDoc (licence CC BY 4.0) : Singh, D. et al. (2020). *PlantDoc: A Dataset for Visual Plant Disease Detection*. [arXiv:1911.10317](https://arxiv.org/abs/1911.10317).
 
 ## Licence
 
