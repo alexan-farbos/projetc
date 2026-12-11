@@ -24,12 +24,27 @@ plantdoc_vers_plantvillage:
   grape leaf black rot: Grape___Black_rot
   grape leaf: Grape___healthy
 
-# Espèces de PlantDoc absentes du projet : réservées au test « plantes inconnues ».
-plantdoc_autres_plantes:
-  - Blueberry leaf
-  - Cherry leaf
-  - Peach leaf
-  - Raspberry leaf
-  - Soyabean leaf
-  - Squash Powdery mildew leaf
-  - Strawberry leaf
+# Classe « autre » : espèces hors projet que le modèle apprend à reconnaître comme telles.
+autre_plante:
+  plantvillage:
+    - Orange
+    - Soybean
+    - Peach
+    - Cherry_(including_sour)
+    - Squash
+  plantdoc:
+    - Cherry leaf
+    - Peach leaf
+    - Soyabean leaf
+    - Squash Powdery mildew leaf
+
+# Espèces jamais vues, ni dans les 27 classes ni dans « autre » : test « plantes inconnues ».
+plantes_inconnues:
+  plantvillage:
+    - Blueberry
+    - Raspberry
+    - Strawberry
+  plantdoc:
+    - Blueberry leaf
+    - Raspberry leaf
+    - Strawberry leaf

@@ -1,9 +1,10 @@
 """Construit le test terrain à partir de PlantDoc (photos prises hors laboratoire).
 
-Les dossiers PlantDoc sont convertis en classes PlantVillage grâce à
-configs/classes_mapping.yaml. Les dossiers train/ et test/ de PlantDoc sont
-tous les deux utilisés : aucune de ces images ne sert à l'entraînement.
-Les photos personnelles éventuelles se rangent dans data/raw/jardin/<classe PlantVillage>/.
+Les dossiers PlantDoc sont convertis en classes du projet grâce à
+configs/classes_mapping.yaml, y compris la classe « autre ». Les parties train/
+et test/ de PlantDoc sont toutes les deux utilisées : aucune de ces images ne
+sert à l'entraînement. Les photos personnelles éventuelles se rangent dans
+data/raw/jardin/<classe PlantVillage>/.
 
 Utilisation :
     python -m src.data.make_field_test
@@ -13,45 +14,30 @@ import argparse
 from pathlib import Path
 
 import pandas as pd
-import yaml
 
-from src.data.count_images import EXTENSIONS_IMAGES, PLANTES
+from src.data.sources import (
+    CLASSE_AUTRE, DOSSIER_RAW, charger_mapping, decrire_classe, dossiers_plantdoc, images_de,
+)
 
-DOSSIER_RAW = Path("data/raw")
-MAPPING = Path("configs/classes_mapping.yaml")
 SORTIE_PAR_DEFAUT = Path("data/test_terrain.csv")
 
 
-def decrire_classe(classe: str) -> dict:
-    prefixe, maladie = classe.split("___")
-    return {"classe": classe, "plante": PLANTES[prefixe][0], "maladie": maladie}
-
-
-def images_de(dossier: Path):
-    return sorted(
-        f for f in dossier.iterdir()
-        if f.is_file() and f.suffix.lower() in EXTENSIONS_IMAGES
-    )
-
-
-def lister_plantdoc(racine: Path, correspondance: dict) -> list[dict]:
+def lister_plantdoc(raw: Path, mapping: dict) -> list[dict]:
+    correspondance = dict(mapping["plantdoc_vers_plantvillage"])
+    correspondance.update({nom: CLASSE_AUTRE for nom in mapping["autre_plante"]["plantdoc"]})
     lignes = []
-    for partie in ("train", "test"):
-        for nom_plantdoc, classe in correspondance.items():
-            dossier = racine / "plantdoc" / partie / nom_plantdoc
-            if not dossier.is_dir():
-                continue
-            for fichier in images_de(dossier):
-                lignes.append({
-                    "chemin": fichier.relative_to(racine).as_posix(),
-                    **decrire_classe(classe),
-                    "source": "plantdoc",
-                })
+    for dossier in dossiers_plantdoc(raw, list(correspondance)):
+        for fichier in images_de(dossier):
+            lignes.append({
+                "chemin": fichier.relative_to(raw).as_posix(),
+                **decrire_classe(correspondance[dossier.name]),
+                "source": "plantdoc",
+            })
     return lignes
 
 
-def lister_jardin(racine: Path, classes_connues: set) -> list[dict]:
-    dossier_jardin = racine / "jardin"
+def lister_jardin(raw: Path, classes_connues: set) -> list[dict]:
+    dossier_jardin = raw / "jardin"
     if not dossier_jardin.is_dir():
         return []
     lignes = []
@@ -61,7 +47,7 @@ def lister_jardin(racine: Path, classes_connues: set) -> list[dict]:
             continue
         for fichier in images_de(dossier):
             lignes.append({
-                "chemin": fichier.relative_to(racine).as_posix(),
+                "chemin": fichier.relative_to(raw).as_posix(),
                 **decrire_classe(dossier.name),
                 "source": "jardin",
             })
@@ -70,20 +56,20 @@ def lister_jardin(racine: Path, classes_connues: set) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw", type=Path, default=DOSSIER_RAW)
+    parser.add_argument("--raw", type=Path, default=DOSSIER_RAW, help="dossier des données brutes")
     parser.add_argument("--sortie", type=Path, default=SORTIE_PAR_DEFAUT)
     args = parser.parse_args()
 
-    correspondance = yaml.safe_load(MAPPING.read_text(encoding="utf-8"))["plantdoc_vers_plantvillage"]
-    lignes = lister_plantdoc(args.raw, correspondance)
-    lignes += lister_jardin(args.raw, set(correspondance.values()))
+    mapping = charger_mapping()
+    classes_connues = set(mapping["plantdoc_vers_plantvillage"].values()) | {CLASSE_AUTRE}
+    lignes = lister_plantdoc(args.raw, mapping) + lister_jardin(args.raw, classes_connues)
 
     terrain = pd.DataFrame(lignes)
     terrain.to_csv(args.sortie, index=False)
 
     print(f"{len(terrain)} images écrites dans {args.sortie}\n")
     print(terrain.groupby(["source", "plante"]).size().to_string())
-    print(f"\n{terrain['classe'].nunique()} classes représentées sur 27")
+    print(f"\n{terrain['classe'].nunique()} classes représentées sur 28")
 
 
 if __name__ == "__main__":

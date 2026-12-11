@@ -20,6 +20,7 @@ kaggle.json
 data/*
 !data/splits.csv
 !data/test_terrain.csv
+!data/test_inconnues.csv
 
 # --- Modèles entraînés et expériences ---
 models/*.onnx
