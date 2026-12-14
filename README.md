@@ -48,6 +48,7 @@ Les images ne sont pas versionnées dans ce dépôt : seules les listes `data/sp
 Sources :
 
 - PlantVillage : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
+- Places365 (fonds utilisés à l'entraînement) : Zhou, B. et al. (2017). *Places: A 10 million Image Database for Scene Recognition*. IEEE TPAMI.
 - PlantDoc (licence CC BY 4.0) : Singh, D. et al. (2020). *PlantDoc: A Dataset for Visual Plant Disease Detection*. [arXiv:1911.10317](https://arxiv.org/abs/1911.10317).
 
 ## Modèle et résultats
@@ -60,11 +61,13 @@ Le modèle est un **EfficientNet-B0** pré-entraîné sur ImageNet (bibliothèqu
 | `notebooks/02_baseline.ipynb` | Modèle de référence : réseau gelé, seule la dernière couche est entraînée |
 | `notebooks/03_finetuning.ipynb` | Fine-tuning complet avec augmentations de données, suivi des essais avec MLflow |
 | `notebooks/04_detourage.ipynb` | Détourage des feuilles avec rembg avant le diagnostic : impact sur le test terrain |
+| `notebooks/05_fonds.ipynb` | Entraînement avec des feuilles recollées sur des fonds réalistes (Places365) |
 
 | Modèle | Test labo (exactitude / F1 macro) | Test terrain (exactitude / F1 macro) |
 |---|---|---|
 | Baseline (réseau gelé) | 94,3 % / 93,7 % | 18,4 % / 12,8 % |
 | Fine-tuning + augmentations | 99,7 % / 99,6 % | 22,9 % / 19,0 % |
+| Fine-tuning + augmentations + fonds réalistes | 99,2 % / 98,9 % | **31,9 % / 26,4 %** |
 
 Le modèle est quasi parfait sur des photos de laboratoire (feuille seule sur fond uni), mais beaucoup moins fiable sur des photos prises au jardin. Réduire cet écart est l'objectif des expériences suivantes.
 
@@ -76,6 +79,8 @@ Le modèle est quasi parfait sur des photos de laboratoire (feuille seule sur fo
 | Photo détourée (rembg) | 16,3 % / 14,8 % | 45,8 % | 0,7 s par photo |
 
 Le détourage dégrade les résultats : sur des photos réelles, il garde parfois la mauvaise feuille ou coupe la zone malade. Il n'est donc pas utilisé dans le service.
+
+**Fonds réalistes à l'entraînement.** L'approche inverse fonctionne : pendant l'entraînement, une image sur deux est découpée grâce à la version segmentée de PlantVillage, puis recollée sur une photo de jardin, de pelouse ou de sous-bois issue de [Places365](http://places2.csail.mit.edu/) (13 catégories de scènes extérieures). Le modèle apprend à reconnaître la feuille indépendamment du décor : l'exactitude sur le terrain passe de 22,9 % à 31,9 % et la plante est reconnue sur 59,9 % des photos de terrain, pour une perte de 0,5 point en laboratoire. C'est le modèle retenu.
 
 Chaque entraînement est enregistré avec **MLflow** (paramètres, courbes, scores) dans `models/mlflow.db`. Pour comparer les essais dans le navigateur :
 
