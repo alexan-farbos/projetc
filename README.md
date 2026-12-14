@@ -50,6 +50,39 @@ Sources :
 - PlantVillage : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
 - PlantDoc (licence CC BY 4.0) : Singh, D. et al. (2020). *PlantDoc: A Dataset for Visual Plant Disease Detection*. [arXiv:1911.10317](https://arxiv.org/abs/1911.10317).
 
+## Modèle et résultats
+
+Le modèle est un **EfficientNet-B0** pré-entraîné sur ImageNet (bibliothèque `timm`), adapté aux 28 classes du projet. Les entraînements se font sur GPU dans des notebooks Kaggle, à partir du code de `src/`.
+
+| Notebook | Contenu |
+|---|---|
+| `notebooks/01_exploration.ipynb` | Exploration des données : tailles d'images, répartition et déséquilibre des classes |
+| `notebooks/02_baseline.ipynb` | Modèle de référence : réseau gelé, seule la dernière couche est entraînée |
+| `notebooks/03_finetuning.ipynb` | Fine-tuning complet avec augmentations de données, suivi des essais avec MLflow |
+| `notebooks/04_detourage.ipynb` | Détourage des feuilles avec rembg avant le diagnostic : impact sur le test terrain |
+
+| Modèle | Test labo (exactitude / F1 macro) | Test terrain (exactitude / F1 macro) |
+|---|---|---|
+| Baseline (réseau gelé) | 94,3 % / 93,7 % | 18,4 % / 12,8 % |
+| Fine-tuning + augmentations | 99,7 % / 99,6 % | 22,9 % / 19,0 % |
+
+Le modèle est quasi parfait sur des photos de laboratoire (feuille seule sur fond uni), mais beaucoup moins fiable sur des photos prises au jardin. Réduire cet écart est l'objectif des expériences suivantes.
+
+**Détourage des feuilles.** Une première piste consistait à retirer le fond des photos de terrain avec rembg (U²-Net) avant le diagnostic, pour qu'elles ressemblent aux photos de laboratoire :
+
+| Version | Test terrain (exactitude / F1 macro) | Plante reconnue | Temps ajouté |
+|---|---|---|---|
+| Photo telle quelle | 22,8 % / 18,9 % | 50,9 % | — |
+| Photo détourée (rembg) | 16,3 % / 14,8 % | 45,8 % | 0,7 s par photo |
+
+Le détourage dégrade les résultats : sur des photos réelles, il garde parfois la mauvaise feuille ou coupe la zone malade. Il n'est donc pas utilisé dans le service.
+
+Chaque entraînement est enregistré avec **MLflow** (paramètres, courbes, scores) dans `models/mlflow.db`. Pour comparer les essais dans le navigateur :
+
+```bash
+mlflow ui --backend-store-uri sqlite:///models/mlflow.db
+```
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).
