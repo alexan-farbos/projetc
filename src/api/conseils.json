@@ -1,0 +1,167 @@
+{
+  "avertissement": "Ces conseils sont indicatifs et ne remplacent pas l'avis d'un professionnel (jardinerie, technicien agricole). Le diagnostic automatique peut se tromper : vérifiez les symptômes avant d'agir, et n'utilisez que des produits autorisés, en respectant leur notice.",
+  "maladies": {
+    "Apple___Apple_scab": {
+      "nom": "Tavelure",
+      "cause": "Champignon (Venturia inaequalis) favorisé par les printemps doux et humides ; il passe l'hiver dans les feuilles tombées.",
+      "traitement": "Retirer les feuilles et fruits atteints. En cas de forte attaque, un fongicide à base de cuivre ou de soufre peut être appliqué au printemps, avant les pluies.",
+      "prevention": "Ramasser et détruire les feuilles mortes à l'automne, tailler pour aérer l'arbre, choisir des variétés résistantes à la tavelure."
+    },
+    "Apple___Black_rot": {
+      "nom": "Pourriture noire",
+      "cause": "Champignon (Botryosphaeria obtusa) qui entre par les blessures et survit dans les fruits momifiés et le bois mort.",
+      "traitement": "Couper les rameaux morts et chancres en coupant largement dans le bois sain, retirer les fruits momifiés.",
+      "prevention": "Éviter les blessures de l'écorce, désinfecter les outils de taille, nettoyer l'arbre en hiver (bois mort, fruits restés accrochés)."
+    },
+    "Apple___Cedar_apple_rust": {
+      "nom": "Rouille du pommier (genévrier-pommier)",
+      "cause": "Champignon (Gymnosporangium) qui alterne entre le genévrier et le pommier ; les spores viennent des genévriers voisins au printemps.",
+      "traitement": "Retirer les feuilles très atteintes. Un fongicide homologué contre la rouille peut protéger les jeunes feuilles au printemps.",
+      "prevention": "Éloigner ou surveiller les genévriers proches, choisir des variétés de pommier peu sensibles."
+    },
+    "Apple___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de pommier.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+      "nom": "Cercosporiose (taches grises)",
+      "cause": "Champignon (Cercospora zeae-maydis) favorisé par la chaleur humide ; il survit dans les résidus de culture.",
+      "traitement": "Retirer les feuilles les plus atteintes ; sur de grandes surfaces, un fongicide peut être envisagé sur conseil d'un technicien.",
+      "prevention": "Enfouir ou retirer les résidus de maïs, alterner les cultures (ne pas replanter du maïs au même endroit), choisir des variétés tolérantes."
+    },
+    "Corn_(maize)___Common_rust_": {
+      "nom": "Rouille commune",
+      "cause": "Champignon (Puccinia sorghi) dont les spores sont apportées par le vent, par temps frais et humide.",
+      "traitement": "Au jardin, les dégâts restent souvent limités : retirer les feuilles très atteintes. Un fongicide n'est utile qu'en cas de forte attaque précoce.",
+      "prevention": "Choisir des variétés résistantes, espacer les plants pour qu'ils sèchent vite."
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+      "nom": "Helminthosporiose",
+      "cause": "Champignon (Exserohilum turcicum) qui forme de longues taches grises ; il survit dans les résidus de maïs.",
+      "traitement": "Retirer les feuilles atteintes ; un fongicide peut être envisagé en cas d'attaque avant la floraison.",
+      "prevention": "Alterner les cultures, éliminer les résidus après la récolte, choisir des variétés résistantes."
+    },
+    "Corn_(maize)___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de maïs.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    },
+    "Grape___Black_rot": {
+      "nom": "Black-rot",
+      "cause": "Champignon (Guignardia bidwellii) favorisé par les pluies chaudes ; il survit dans les grains momifiés.",
+      "traitement": "Retirer feuilles et grappes atteintes. Les traitements préventifs au cuivre ou homologués contre le black-rot s'appliquent avant les pluies.",
+      "prevention": "Enlever les grappes momifiées en hiver, tailler et effeuiller pour aérer la vigne."
+    },
+    "Grape___Esca_(Black_Measles)": {
+      "nom": "Esca",
+      "cause": "Maladie du bois causée par plusieurs champignons qui entrent par les plaies de taille ; elle touche surtout les vieux ceps.",
+      "traitement": "Il n'existe pas de traitement curatif simple. Couper et brûler le bois atteint ; arracher les ceps morts.",
+      "prevention": "Tailler par temps sec, protéger les grosses plaies de taille, désinfecter les outils entre les ceps."
+    },
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+      "nom": "Tache foliaire à Isariopsis",
+      "cause": "Champignon (Pseudocercospora vitis) favorisé par l'humidité, souvent en fin de saison.",
+      "traitement": "Retirer les feuilles atteintes ; les traitements utilisés contre les autres maladies fongiques de la vigne limitent aussi celle-ci.",
+      "prevention": "Aérer le feuillage, ramasser les feuilles tombées à l'automne."
+    },
+    "Grape___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de vigne.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "nom": "Gale bactérienne",
+      "cause": "Bactérie (Xanthomonas) transmise par les semences et les éclaboussures d'eau, favorisée par la chaleur humide.",
+      "traitement": "Retirer les feuilles atteintes. Un produit à base de cuivre peut freiner la propagation, sans guérir les feuilles touchées.",
+      "prevention": "Utiliser des semences saines, arroser au pied, ne pas manipuler les plants mouillés, alterner les cultures."
+    },
+    "Pepper,_bell___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de poivron.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    },
+    "Potato___Early_blight": {
+      "nom": "Alternariose",
+      "cause": "Champignon (Alternaria solani) qui forme des taches brunes à cercles concentriques, surtout sur les plants affaiblis.",
+      "traitement": "Retirer les feuilles atteintes ; un fongicide homologué peut être appliqué si l'attaque progresse.",
+      "prevention": "Fertiliser correctement, alterner les cultures, éliminer les résidus après la récolte."
+    },
+    "Potato___Late_blight": {
+      "nom": "Mildiou",
+      "cause": "Organisme proche des champignons (Phytophthora infestans) qui se propage très vite par temps chaud et humide.",
+      "traitement": "Agir vite : retirer et détruire (pas au compost) les feuilles atteintes. Un traitement à base de cuivre protège les feuilles encore saines.",
+      "prevention": "Planter des tubercules sains, espacer les plants, arroser au pied, surveiller après les périodes pluvieuses, choisir des variétés résistantes."
+    },
+    "Potato___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de pomme de terre.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    },
+    "Tomato___Bacterial_spot": {
+      "nom": "Gale bactérienne",
+      "cause": "Bactérie (Xanthomonas) transmise par les semences et les éclaboussures d'eau, favorisée par la chaleur humide.",
+      "traitement": "Retirer les feuilles atteintes. Un produit à base de cuivre peut freiner la propagation, sans guérir les feuilles touchées.",
+      "prevention": "Utiliser des semences saines, arroser au pied, ne pas manipuler les plants mouillés, alterner les cultures."
+    },
+    "Tomato___Early_blight": {
+      "nom": "Alternariose",
+      "cause": "Champignon (Alternaria solani) qui forme des taches brunes à cercles concentriques, en commençant par les feuilles du bas.",
+      "traitement": "Retirer les feuilles atteintes ; un fongicide homologué peut être appliqué si l'attaque progresse.",
+      "prevention": "Pailler le sol pour éviter les éclaboussures, retirer les feuilles du bas, alterner les cultures."
+    },
+    "Tomato___Late_blight": {
+      "nom": "Mildiou",
+      "cause": "Organisme proche des champignons (Phytophthora infestans) qui se propage très vite par temps chaud et humide.",
+      "traitement": "Agir vite : retirer et détruire (pas au compost) les feuilles atteintes. Un traitement à base de cuivre protège les feuilles encore saines.",
+      "prevention": "Arroser au pied sans mouiller le feuillage, espacer et tuteurer les plants, abriter les tomates de la pluie si possible."
+    },
+    "Tomato___Leaf_Mold": {
+      "nom": "Cladosporiose",
+      "cause": "Champignon (Passalora fulva) qui aime l'air chaud et très humide, surtout sous serre.",
+      "traitement": "Retirer les feuilles atteintes et aérer davantage.",
+      "prevention": "Ventiler la serre, éviter de mouiller le feuillage, espacer les plants, choisir des variétés résistantes."
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "nom": "Septoriose",
+      "cause": "Champignon (Septoria lycopersici) qui forme de petites taches à centre clair, propagé par les éclaboussures.",
+      "traitement": "Retirer les feuilles atteintes ; un fongicide homologué peut freiner la maladie.",
+      "prevention": "Pailler le sol, arroser au pied, éliminer les résidus de culture, alterner les cultures."
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+      "nom": "Acariens (tétranyque tisserand)",
+      "cause": "Minuscules acariens qui piquent les feuilles ; ils pullulent par temps chaud et sec.",
+      "traitement": "Doucher le feuillage (les acariens détestent l'humidité), retirer les feuilles très atteintes ; des acariens prédateurs peuvent être introduits sous serre.",
+      "prevention": "Éviter l'air trop sec, surveiller le revers des feuilles en été."
+    },
+    "Tomato___Target_Spot": {
+      "nom": "Corynesporiose (taches cibles)",
+      "cause": "Champignon (Corynespora cassiicola) favorisé par la chaleur et l'humidité.",
+      "traitement": "Retirer les feuilles atteintes ; un fongicide homologué peut être utilisé en cas de forte attaque.",
+      "prevention": "Aérer les plants, arroser au pied, éliminer les résidus de culture."
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+      "nom": "Virus des feuilles jaunes en cuillère (TYLCV)",
+      "cause": "Virus transmis par l'aleurode (petite mouche blanche) Bemisia tabaci.",
+      "traitement": "Aucun traitement ne guérit une plante virosée : arracher et détruire les plants atteints pour protéger les autres.",
+      "prevention": "Lutter contre les aleurodes (pièges jaunes, filets), choisir des variétés résistantes."
+    },
+    "Tomato___Tomato_mosaic_virus": {
+      "nom": "Virus de la mosaïque de la tomate",
+      "cause": "Virus très résistant transmis par les mains, les outils et les semences.",
+      "traitement": "Aucun traitement ne guérit une plante virosée : arracher et détruire les plants atteints.",
+      "prevention": "Se laver les mains et désinfecter les outils, utiliser des semences saines, choisir des variétés résistantes."
+    },
+    "Tomato___healthy": {
+      "nom": "Feuille saine",
+      "cause": "Aucun symptôme de maladie reconnu sur cette feuille de tomate.",
+      "traitement": "Aucun traitement nécessaire.",
+      "prevention": "Continuer à surveiller régulièrement les feuilles, arroser au pied et garder une bonne aération entre les plants."
+    }
+  }
+}

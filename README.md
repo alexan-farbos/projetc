@@ -117,6 +117,25 @@ hf upload alexan-farbos/projetc-diagnostic-plantes models/effnet_b0_fonds.onnx e
 hf upload alexan-farbos/projetc-diagnostic-plantes huggingface/README.md README.md
 ```
 
+## Service de diagnostic (API)
+
+Le modèle ONNX est servi par une API **FastAPI** (`src/api/`). Il est chargé une seule fois au démarrage ; chaque photo est redimensionnée en 224×224, normalisée, puis passée au modèle et à la règle de décision.
+
+| Route | Rôle |
+|---|---|
+| `GET /health` | Vérifie que le service est démarré et que le modèle est chargé |
+| `GET /classes` | Liste les 6 plantes et les 27 classes reconnues |
+| `POST /predict` | Diagnostique une photo de feuille (JPG ou PNG), sans préciser la plante |
+
+La réponse de `/predict` contient le statut de la règle de décision, la plante, la maladie, les niveaux de confiance, les trois hypothèses les plus probables et, quand une maladie est identifiée, une fiche conseil (cause, traitement, prévention) tirée de `src/api/conseils.json`. Un fichier illisible renvoie une erreur 400.
+
+Chaque prédiction est ajoutée au journal `logs/predictions.jsonl` (date, statut, classe, confiances, temps de calcul), sans conserver la photo. Ce journal servira à surveiller le modèle dans le temps.
+
+```bash
+uvicorn src.api.main:app --reload   # documentation interactive : http://localhost:8000/docs
+pytest -v                           # tests de la règle de décision et de l'API
+```
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).
