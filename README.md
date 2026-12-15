@@ -13,7 +13,7 @@
 
 - [x] Semaine 0 : préparation des outils
 - [x] Semaine 1 : données et modèle de référence
-- [ ] Semaine 2 : fine-tuning et évaluation
+- [x] Semaine 2 : fine-tuning et évaluation
 - [ ] Semaine 3 : API et Docker
 - [ ] Semaine 4 : CI/CD et Azure
 - [ ] Semaine 5 : surveillance du modèle
@@ -108,6 +108,13 @@ mlflow ui --backend-store-uri sqlite:///models/mlflow.db
 
 ```bash
 python -m src.inference.export_onnx
+```
+
+**Publication.** Le modèle ONNX est publié sur Hugging Face, avec sa fiche (données, scores, limites) : [alexan-farbos/projetc-diagnostic-plantes](https://huggingface.co/alexan-farbos/projetc-diagnostic-plantes). La fiche est versionnée dans `huggingface/README.md`. Pour publier une nouvelle version (après `hf auth login`) :
+
+```bash
+hf upload alexan-farbos/projetc-diagnostic-plantes models/effnet_b0_fonds.onnx effnet_b0_fonds.onnx
+hf upload alexan-farbos/projetc-diagnostic-plantes huggingface/README.md README.md
 ```
 
 ## Licence
