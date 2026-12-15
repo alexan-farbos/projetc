@@ -104,6 +104,12 @@ Chaque entraînement est enregistré avec **MLflow** (paramètres, courbes, scor
 mlflow ui --backend-store-uri sqlite:///models/mlflow.db
 ```
 
+**Export ONNX.** Le modèle retenu est converti au format [ONNX](https://onnx.ai/) pour être servi avec `onnxruntime`, sans PyTorch. Le script vérifie que la version ONNX donne les mêmes probabilités que PyTorch sur 20 photos du test terrain (écart maximal inférieur à 10⁻⁶) et range la liste des classes dans les métadonnées du fichier :
+
+```bash
+python -m src.inference.export_onnx
+```
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).

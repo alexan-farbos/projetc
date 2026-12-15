@@ -11,4 +11,7 @@ torchvision
 timm
 mlflow
 rembg[cpu]
+onnx
+onnxscript
+onnxruntime
 pytest
