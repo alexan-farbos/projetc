@@ -1,0 +1,25 @@
+# Lance le service complet : l'API (port 8000) et l'interface web (port 8501).
+#   docker compose up --build
+services:
+  api:
+    build: .
+    image: projetc-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - journal:/app/logs
+
+  app:
+    build: ./app
+    image: projetc-app
+    ports:
+      - "8501:8501"
+    environment:
+      # Les conteneurs d'un même docker-compose se joignent par le nom du service
+      PROJETC_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  journal:

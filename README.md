@@ -145,6 +145,16 @@ docker build -t projetc:latest .
 docker run --rm -p 8000:8000 projetc:latest   # puis http://localhost:8000/docs
 ```
 
+### Interface web
+
+Une interface **Streamlit** (`app/streamlit_app.py`) permet de déposer une photo et affiche la plante reconnue, la maladie, la fiche conseil et les trois hypothèses les plus probables, ou un message clair quand la plante n'est pas prise en charge. Elle ne contient pas le modèle : elle appelle l'API.
+
+`docker-compose.yml` lance les deux services ensemble. L'interface attend que l'API soit en bonne santé avant de démarrer, et le journal des prédictions est conservé dans un volume Docker.
+
+```bash
+docker compose up --build   # API : http://localhost:8000/docs · interface : http://localhost:8501
+```
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).

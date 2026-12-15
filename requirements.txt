@@ -1,4 +1,5 @@
 -r requirements-api.txt
+-r app/requirements.txt
 kaggle
 six
 pandas

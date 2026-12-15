@@ -17,6 +17,7 @@ from src.api.inference import Diagnostiqueur, ImageIllisible
 from src.api.journal import Journal
 from src.data.count_images import PLANTES
 from src.data.sources import CLASSE_AUTRE
+from src.inference.decision import plante_de
 
 MODELE = Path(os.environ.get("PROJETC_MODELE", "models/effnet_b0_fonds.onnx"))
 JOURNAL = Path(os.environ.get("PROJETC_JOURNAL", "logs/predictions.jsonl"))
@@ -43,6 +44,14 @@ app = FastAPI(
 )
 
 
+def nommer(classe: str) -> str:
+    """« Tomato___Late_blight » -> « Tomate : Mildiou »."""
+    if classe == CLASSE_AUTRE:
+        return "Autre plante (non prise en charge)"
+    plante = PLANTES[plante_de(classe)][0]
+    return f"{plante} : {etat['conseils']['maladies'][classe]['nom']}"
+
+
 @app.get("/health")
 def health() -> dict:
     """Indique que le service est démarré et que le modèle est chargé."""
@@ -64,6 +73,8 @@ async def predict(file: UploadFile) -> dict:
         reponse = etat["diagnostiqueur"].diagnostiquer(await file.read())
     except ImageIllisible as erreur:
         raise HTTPException(status_code=400, detail=str(erreur))
+    for hypothese in reponse["hypotheses"]:
+        hypothese["nom"] = nommer(hypothese["classe"])
     if reponse["classe"] is not None:
         fiche = etat["conseils"]["maladies"][reponse["classe"]]
         reponse["maladie"] = fiche["nom"]

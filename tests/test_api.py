@@ -58,6 +58,7 @@ def test_photo_connue_de_mildiou(client):
     assert contenu["classe"] == "Tomato___Late_blight"
     assert contenu["maladie"] == "Mildiou"
     assert "traitement" in contenu["conseil"]
+    assert contenu["hypotheses"][0]["nom"] == "Tomate : Mildiou"
 
 
 def test_plante_non_prise_en_charge(client):
