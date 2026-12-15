@@ -62,6 +62,7 @@ Le modèle est un **EfficientNet-B0** pré-entraîné sur ImageNet (bibliothèqu
 | `notebooks/03_finetuning.ipynb` | Fine-tuning complet avec augmentations de données, suivi des essais avec MLflow |
 | `notebooks/04_detourage.ipynb` | Détourage des feuilles avec rembg avant le diagnostic : impact sur le test terrain |
 | `notebooks/05_fonds.ipynb` | Entraînement avec des feuilles recollées sur des fonds réalistes (Places365) |
+| `notebooks/06_decision.ipynb` | Règle de décision : quand le service donne un diagnostic et quand il refuse de répondre |
 
 | Modèle | Test labo (exactitude / F1 macro) | Test terrain (exactitude / F1 macro) |
 |---|---|---|
@@ -81,6 +82,21 @@ Le modèle est quasi parfait sur des photos de laboratoire (feuille seule sur fo
 Le détourage dégrade les résultats : sur des photos réelles, il garde parfois la mauvaise feuille ou coupe la zone malade. Il n'est donc pas utilisé dans le service.
 
 **Fonds réalistes à l'entraînement.** L'approche inverse fonctionne : pendant l'entraînement, une image sur deux est découpée grâce à la version segmentée de PlantVillage, puis recollée sur une photo de jardin, de pelouse ou de sous-bois issue de [Places365](http://places2.csail.mit.edu/) (13 catégories de scènes extérieures). Le modèle apprend à reconnaître la feuille indépendamment du décor : l'exactitude sur le terrain passe de 22,9 % à 31,9 % et la plante est reconnue sur 59,9 % des photos de terrain, pour une perte de 0,5 point en laboratoire. C'est le modèle retenu.
+
+**Règle de décision.** Un modèle de classification donne toujours une réponse, même devant une photo qu'il ne comprend pas. La fonction `decide()` (`src/inference/decision.py`) ajoute donc trois verrous avant de répondre :
+
+1. la classe la plus probable est « autre » → **plante non prise en charge** ;
+2. la confiance sur la plante (somme des probabilités de ses classes) est inférieure à 70 % → **plante non reconnue** ;
+3. la maladie la plus probable représente moins de 60 % de la confiance sur la plante → **maladie incertaine** (la plante est donnée, pas la maladie) ;
+4. sinon → **diagnostic** complet, avec les trois hypothèses les plus probables.
+
+| Jeu d'images | Diagnostic donné | Plante nommée | Refus | Justesse quand il répond |
+|---|---|---|---|---|
+| Validation (labo) | 91,2 % | 91,7 % | 8,4 % | diagnostic exact : 99,7 % |
+| Test terrain | 27,4 % | 32,6 % | 67,4 % | diagnostic exact : 43,3 % · plante exacte : 83,9 % |
+| Plantes inconnues | 7,8 % | 8,4 % | 91,6 % | — |
+
+Sur le terrain, le service répond moins souvent, mais quand il nomme une plante il se trompe rarement, et il rejette la grande majorité des plantes qu'il ne connaît pas. Les tests de la règle se lancent avec `pytest`.
 
 Chaque entraînement est enregistré avec **MLflow** (paramètres, courbes, scores) dans `models/mlflow.db`. Pour comparer les essais dans le navigateur :
 

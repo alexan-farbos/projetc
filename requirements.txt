@@ -11,3 +11,4 @@ torchvision
 timm
 mlflow
 rembg[cpu]
+pytest
