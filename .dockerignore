@@ -1,0 +1,17 @@
+# Fichiers exclus du contexte envoyé à Docker lors de la construction de l'image.
+.git/
+.venv/
+venv/
+data/
+notebooks/
+logs/
+mlruns/
+huggingface/
+tests/
+**/__pycache__/
+.pytest_cache/
+.DS_Store
+.vscode/
+models/*.pt
+models/*.npz
+models/mlflow.db

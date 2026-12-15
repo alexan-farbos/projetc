@@ -136,6 +136,15 @@ uvicorn src.api.main:app --reload   # documentation interactive : http://localho
 pytest -v                           # tests de la règle de décision et de l'API
 ```
 
+### Image Docker
+
+Le service est empaqueté dans une image Docker légère (`python:3.11-slim`) qui ne contient que l'API, la règle de décision et le modèle ONNX, sans PyTorch. Les versions des dépendances sont figées dans `requirements-api.txt`, et le service tourne avec un utilisateur sans droits d'administration.
+
+```bash
+docker build -t projetc:latest .
+docker run --rm -p 8000:8000 projetc:latest   # puis http://localhost:8000/docs
+```
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).
