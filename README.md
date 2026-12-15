@@ -14,7 +14,7 @@
 - [x] Semaine 0 : préparation des outils
 - [x] Semaine 1 : données et modèle de référence
 - [x] Semaine 2 : fine-tuning et évaluation
-- [ ] Semaine 3 : API et Docker
+- [x] Semaine 3 : API et Docker
 - [ ] Semaine 4 : CI/CD et Azure
 - [ ] Semaine 5 : surveillance du modèle
 
@@ -144,6 +144,15 @@ Le service est empaqueté dans une image Docker légère (`python:3.11-slim`) qu
 docker build -t projetc:latest .
 docker run --rm -p 8000:8000 projetc:latest   # puis http://localhost:8000/docs
 ```
+
+Mesures sur un Mac Apple Silicon, service dans son conteneur, deux séries de 100 requêtes successives envoyées par `python -m src.api.mesure_latence` (aller-retour HTTP complet) :
+
+| Mesure | Valeur |
+|---|---|
+| Temps de réponse médian | 9 à 16 ms |
+| Temps de réponse au 95ᵉ centile | 19 à 39 ms |
+| Taille de l'image de l'API (compressée / sur disque) | 122 Mo / 496 Mo |
+| Taille de l'image de l'interface (compressée / sur disque) | 187 Mo / 845 Mo |
 
 ### Interface web
 
