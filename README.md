@@ -4,6 +4,8 @@
 
 # Tomato Vision
 
+[![CI/CD](https://github.com/alexan-farbos/tomato-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/alexan-farbos/tomato-vision/actions/workflows/ci.yml)
+
 **Tomato Vision** reconnaît une plante et sa maladie à partir d'une simple photo de feuille, sans qu'on lui dise de quelle plante il s'agit.
 
 ![Démonstration : une photo de feuille de pommier envoyée dans le chat, diagnostiquée comme atteinte de rouille, avec la fiche conseil](docs/demo.gif)
@@ -12,15 +14,6 @@
 
 - **Côté IA** : un modèle de vision (EfficientNet-B0) fine-tuné pour reconnaître 6 plantes (tomate, pomme de terre, poivron, maïs, pommier, vigne) et leurs maladies. Une plante non prise en charge est refusée poliment.
 - **Côté production (MLOps)** : une API FastAPI, une image Docker, un pipeline CI/CD avec GitHub Actions, un déploiement sur Azure et une surveillance du modèle en production.
-
-## Avancement
-
-- [x] Semaine 0 : préparation des outils
-- [x] Semaine 1 : données et modèle de référence
-- [x] Semaine 2 : fine-tuning et évaluation
-- [x] Semaine 3 : API et Docker
-- [x] Semaine 4 : CI/CD et Azure
-- [x] Semaine 5 : surveillance du modèle
 
 ## Architecture
 
@@ -176,8 +169,8 @@ pytest -v                           # tests de la règle de décision et de l'AP
 Le service est empaqueté dans une image Docker légère (`python:3.11-slim`) qui ne contient que l'API, la règle de décision et le modèle ONNX, sans PyTorch. Les versions des dépendances sont figées dans `requirements-api.txt`, et le service tourne avec un utilisateur sans droits d'administration.
 
 ```bash
-docker build -t projetc:latest .
-docker run --rm -p 8000:8000 projetc:latest   # puis http://localhost:8000/docs
+docker build -t tomato-vision:latest .
+docker run --rm -p 8000:8000 tomato-vision:latest   # puis http://localhost:8000/docs
 ```
 
 Mesures sur un Mac Apple Silicon, service dans son conteneur, deux séries de 100 requêtes successives envoyées par `python -m src.api.mesure_latence` (aller-retour HTTP complet) :
