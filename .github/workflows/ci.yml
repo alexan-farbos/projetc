@@ -1,5 +1,6 @@
 # Intégration continue : à chaque push ou pull request, lance les tests
-# avec le modèle publié sur Hugging Face.
+# avec le modèle publié sur Hugging Face. Sur la branche main, construit
+# ensuite les images de l'API et de l'interface et les publie sur GHCR.
 name: CI
 
 on:
@@ -8,6 +9,7 @@ on:
   pull_request:
 
 env:
+  REGISTRE: ghcr.io/${{ github.repository_owner }}
   MODELE_URL: https://huggingface.co/alexan-farbos/projetc-diagnostic-plantes/resolve/main/effnet_b0_fonds.onnx
 
 jobs:
@@ -32,3 +34,49 @@ jobs:
 
       - name: Lance les tests
         run: pytest -v
+
+  images:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Récupère le code
+        uses: actions/checkout@v7
+
+      - name: Télécharge le modèle ONNX
+        run: curl --fail --location --silent --show-error --create-dirs -o models/effnet_b0_fonds.onnx "$MODELE_URL"
+
+      - name: Prépare Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Se connecte à GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construit et publie l'image de l'API
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.REGISTRE }}/projetc-api:latest
+            ${{ env.REGISTRE }}/projetc-api:${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Construit et publie l'image de l'interface
+        uses: docker/build-push-action@v7
+        with:
+          context: ./app
+          push: true
+          tags: |
+            ${{ env.REGISTRE }}/projetc-app:latest
+            ${{ env.REGISTRE }}/projetc-app:${{ github.sha }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,scope=app,mode=max
