@@ -7,7 +7,7 @@
 ## Le projet en bref
 
 - **Côté IA** : un modèle de vision (EfficientNet-B0) fine-tuné pour reconnaître 6 plantes (tomate, pomme de terre, poivron, maïs, pommier, vigne) et leurs maladies. Une plante non prise en charge est refusée poliment.
-- **Côté production (MLOps)** : une API FastAPI, une image Docker, un pipeline CI/CD avec GitHub Actions et un déploiement sur Azure.
+- **Côté production (MLOps)** : une API FastAPI, une image Docker, un pipeline CI/CD avec GitHub Actions, un déploiement sur Azure et une surveillance du modèle en production.
 
 ## Avancement
 
@@ -15,7 +15,7 @@
 - [x] Semaine 1 : données et modèle de référence
 - [x] Semaine 2 : fine-tuning et évaluation
 - [x] Semaine 3 : API et Docker
-- [ ] Semaine 4 : CI/CD et Azure
+- [x] Semaine 4 : CI/CD et Azure
 - [ ] Semaine 5 : surveillance du modèle
 
 ## Données
@@ -129,7 +129,7 @@ Le modèle ONNX est servi par une API **FastAPI** (`src/api/`). Il est chargé u
 
 La réponse de `/predict` contient le statut de la règle de décision, la plante, la maladie, les niveaux de confiance, les trois hypothèses les plus probables et, quand une maladie est identifiée, une fiche conseil (cause, traitement, prévention) tirée de `src/api/conseils.json`. Un fichier illisible renvoie une erreur 400.
 
-Chaque prédiction est ajoutée au journal `logs/predictions.jsonl` (date, statut, classe, confiances, temps de calcul), sans conserver la photo. Ce journal servira à surveiller le modèle dans le temps.
+Chaque prédiction est ajoutée au journal `logs/predictions.jsonl` (date, statut, classe, confiances, temps de calcul), sans conserver la photo. Ce journal sert à surveiller le modèle dans le temps (voir « Surveillance du modèle »).
 
 ```bash
 uvicorn src.api.main:app --reload   # documentation interactive : http://localhost:8000/docs
@@ -179,6 +179,36 @@ Le workflow GitHub Actions `.github/workflows/ci.yml` s'exécute à chaque push 
 Sur Azure, les deux conteneurs partagent un même environnement Container Apps. Seule l'interface est accessible depuis Internet ; l'API n'est joignable que depuis l'environnement. Chaque application s'arrête quand elle ne reçoit plus de visite et redémarre à la première requête.
 
 GitHub Actions se connecte à Azure par OIDC (identité fédérée) : aucun mot de passe n'est stocké, et l'identité utilisée n'a de droits que sur le groupe de ressources du projet.
+
+Sur Azure, le dossier `logs/` de l'API est un partage **Azure Files** monté dans le conteneur : le journal des prédictions survit aux redémarrages et aux mises en veille.
+
+## Surveillance du modèle
+
+Un modèle peut se dégrader en production sans qu'aucune erreur n'apparaisse : il suffit que les photos envoyées ne ressemblent plus à celles de l'entraînement. Le script `src/monitoring/drift_check.py` lit le journal des prédictions des 7 derniers jours et compare trois indicateurs à une référence :
+
+| Indicateur | Référence | Alerte si |
+|---|---|---|
+| Confiance moyenne sur la plante | 61,4 % | baisse de plus de 10 points |
+| Réponses incertaines (plante non reconnue ou maladie incertaine) | 58,9 % | hausse de plus de 15 points |
+| Plantes non prises en charge | 13,7 % | hausse de plus de 15 points |
+
+La référence (`src/monitoring/reference.json`, calculée par `src/monitoring/reference.py`) est mesurée sur le test terrain, dont les photos ressemblent davantage à celles des utilisateurs que le jeu de validation. Le script affiche aussi la répartition des plantes reconnues, ne conclut qu'à partir de 30 prédictions et renvoie un code de sortie 1 en cas d'alerte.
+
+```bash
+python -m src.monitoring.drift_check --journal logs/predictions.jsonl   # --jours 0 pour tout le journal
+```
+
+**Simulation d'une dérive.** `src/monitoring/simuler_derive.py` envoie à l'API 50 photos réelles de plantes que le modèle ne connaît pas (myrtillier, framboisier, fraisier, tirées de PlantDoc). Résultat :
+
+| Indicateur | Simulation | Référence |
+|---|---|---|
+| Confiance moyenne sur la plante | 46,0 % | 61,4 % |
+| Réponses incertaines | 76,0 % | 58,9 % |
+| Plantes non prises en charge | 20,0 % | 13,7 % |
+
+Le script lève l'alerte : confiance en baisse de 15,5 points et réponses incertaines en hausse de 17,1 points.
+
+**Limite.** Sur 50 prédictions seulement, les indicateurs varient beaucoup d'un échantillon à l'autre : un tirage de photos terrain ordinaires peut, plus rarement, dépasser lui aussi un seuil. Les seuils sont un compromis entre fausses alertes et dérives manquées.
 
 ## Licence
 

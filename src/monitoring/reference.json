@@ -1,0 +1,25 @@
+{
+  "source": "test terrain (PlantDoc)",
+  "modele": "effnet_b0_fonds.onnx",
+  "indicateurs": {
+    "predictions": 2242,
+    "confiance_moyenne": 0.6144,
+    "part_incertaine": 0.5892,
+    "part_non_prise_en_charge": 0.1369,
+    "statuts": {
+      "plante_non_reconnue": 0.537,
+      "diagnostic": 0.2739,
+      "non_prise_en_charge": 0.1369,
+      "maladie_incertaine": 0.0522
+    },
+    "plantes": {
+      "Tomate": 0.4224,
+      "Maïs": 0.1695,
+      "Autre": 0.1369,
+      "Vigne": 0.1021,
+      "Poivron": 0.0861,
+      "Pomme de terre": 0.0424,
+      "Pommier": 0.0406
+    }
+  }
+}
