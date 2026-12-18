@@ -4,6 +4,8 @@
 
 **Projet C** reconnaît une plante et sa maladie à partir d'une simple photo de feuille, sans qu'on lui dise de quelle plante il s'agit.
 
+![Démonstration : une photo de feuille de pommier envoyée dans le chat, diagnostiquée comme atteinte de rouille, avec la fiche conseil](docs/demo.gif)
+
 ## Le projet en bref
 
 - **Côté IA** : un modèle de vision (EfficientNet-B0) fine-tuné pour reconnaître 6 plantes (tomate, pomme de terre, poivron, maïs, pommier, vigne) et leurs maladies. Une plante non prise en charge est refusée poliment.
@@ -16,7 +18,38 @@
 - [x] Semaine 2 : fine-tuning et évaluation
 - [x] Semaine 3 : API et Docker
 - [x] Semaine 4 : CI/CD et Azure
-- [ ] Semaine 5 : surveillance du modèle
+- [x] Semaine 5 : surveillance du modèle
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U([Utilisateur]) -->|photo de feuille| APP["Interface web<br/>Streamlit"]
+    APP -->|POST /predict| API["API FastAPI<br/>modèle ONNX + règle de décision"]
+    API -->|diagnostic + fiche conseil| APP
+    API -->|une ligne par prédiction| J[("Journal des prédictions<br/>Azure Files")]
+    J --> D["Contrôle de dérive<br/>drift_check.py"]
+    HF[("Hugging Face<br/>modèle ONNX")] -.-> CI
+    GH["git push sur main"] --> CI["GitHub Actions<br/>tests → images → déploiement"]
+    CI -->|images Docker| GHCR[("GitHub Container Registry")]
+    GHCR -.-> APP
+    GHCR -.-> API
+```
+
+En production, l'interface et l'API tournent chacune dans un conteneur sur **Azure Container Apps**. Seule l'interface est exposée sur Internet ; l'API n'est joignable que depuis l'environnement Azure.
+
+## Lancer le projet en local
+
+Il faut Docker. Le modèle n'est pas versionné dans le dépôt : on le télécharge depuis Hugging Face, puis on lance l'API et l'interface ensemble.
+
+```bash
+git clone https://github.com/alexan-farbos/projetc.git && cd projetc
+curl -L --create-dirs -o models/effnet_b0_fonds.onnx \
+    https://huggingface.co/alexan-farbos/projetc-diagnostic-plantes/resolve/main/effnet_b0_fonds.onnx
+docker compose up --build   # interface : http://localhost:8501 · API : http://localhost:8000/docs
+```
+
+Pour développer sans Docker (Python 3.11) : `pip install -r requirements.txt`, puis `uvicorn src.api.main:app --reload` et `pytest -v`. Les sections suivantes détaillent chaque partie.
 
 ## Données
 
@@ -47,8 +80,8 @@ Les images ne sont pas versionnées dans ce dépôt : seules les listes `data/sp
 
 Sources :
 
-- PlantVillage : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
-- Places365 (fonds utilisés à l'entraînement) : Zhou, B. et al. (2017). *Places: A 10 million Image Database for Scene Recognition*. IEEE TPAMI.
+- PlantVillage (domaine public, CC0 1.0) : Hughes, D. P. & Salathé, M. (2015). *An open access repository of images on plant health to enable the development of mobile disease diagnostics*. [arXiv:1511.08060](https://arxiv.org/abs/1511.08060).
+- Places365 (fonds utilisés à l'entraînement, usage réservé à la recherche et à l'enseignement, non commercial) : Zhou, B. et al. (2017). *Places: A 10 million Image Database for Scene Recognition*. IEEE TPAMI.
 - PlantDoc (licence CC BY 4.0) : Singh, D. et al. (2020). *PlantDoc: A Dataset for Visual Plant Disease Detection*. [arXiv:1911.10317](https://arxiv.org/abs/1911.10317).
 
 ## Modèle et résultats
@@ -156,7 +189,7 @@ Mesures sur un Mac Apple Silicon, service dans son conteneur, deux séries de 10
 
 ### Interface web
 
-Une interface **Streamlit** (`app/streamlit_app.py`) permet de déposer une photo et affiche la plante reconnue, la maladie, la fiche conseil et les trois hypothèses les plus probables, ou un message clair quand la plante n'est pas prise en charge. Elle ne contient pas le modèle : elle appelle l'API.
+Une interface **Streamlit** (`app/streamlit_app.py`) se présente comme une conversation : l'utilisateur envoie la photo d'une feuille, et l'assistant répond avec la plante reconnue, la maladie, la fiche conseil et les trois hypothèses les plus probables, ou explique pourquoi il ne peut pas se prononcer. Elle ne contient pas le modèle : elle appelle l'API.
 
 `docker-compose.yml` lance les deux services ensemble. L'interface attend que l'API soit en bonne santé avant de démarrer, et le journal des prédictions est conservé dans un volume Docker.
 
@@ -198,6 +231,14 @@ La référence (`src/monitoring/reference.json`, calculée par `src/monitoring/r
 python -m src.monitoring.drift_check --journal logs/predictions.jsonl   # --jours 0 pour tout le journal
 ```
 
+Pour contrôler le service en ligne, on télécharge d'abord le journal depuis Azure Files :
+
+```bash
+az storage file download --account-name stprojetc2026 --share-name journal \
+    --path predictions.jsonl --dest logs/azure.jsonl
+python -m src.monitoring.drift_check --journal logs/azure.jsonl
+```
+
 **Simulation d'une dérive.** `src/monitoring/simuler_derive.py` envoie à l'API 50 photos réelles de plantes que le modèle ne connaît pas (myrtillier, framboisier, fraisier, tirées de PlantDoc). Résultat :
 
 | Indicateur | Simulation | Référence |
@@ -209,6 +250,15 @@ python -m src.monitoring.drift_check --journal logs/predictions.jsonl   # --jour
 Le script lève l'alerte : confiance en baisse de 15,5 points et réponses incertaines en hausse de 17,1 points.
 
 **Limite.** Sur 50 prédictions seulement, les indicateurs varient beaucoup d'un échantillon à l'autre : un tirage de photos terrain ordinaires peut, plus rarement, dépasser lui aussi un seuil. Les seuils sont un compromis entre fausses alertes et dérives manquées.
+
+## Limites et pistes d'amélioration
+
+- **Écart entre le laboratoire et le jardin.** Le modèle atteint 99 % sur des photos de laboratoire mais 32 % sur des photos de terrain. Il apprend sur des feuilles isolées sur fond uni ; les fonds réalistes réduisent l'écart sans le combler. La piste la plus prometteuse est d'ajouter de vraies photos de jardin à l'entraînement.
+- **Un service prudent.** Sur le terrain, il refuse de répondre pour environ deux photos sur trois. C'est un choix : mieux vaut « je ne sais pas » qu'un faux diagnostic. Les seuils de la règle de décision peuvent être réglés selon l'usage.
+- **Six plantes seulement.** Les autres espèces sont refusées. Ajouter une plante demande ses photos, un réentraînement et une nouvelle référence de surveillance ; la CI/CD redéploie ensuite le service.
+- **Test terrain imparfait.** PlantDoc contient des photos trouvées sur Internet, parfois mal étiquetées, et ne couvre que 22 des 28 classes.
+- **Surveillance simple.** La détection de dérive repose sur la confiance du modèle et la part de refus, faute de vraies étiquettes en production ; sur peu de prédictions, elle peut donner de fausses alertes.
+- **Fiches conseil indicatives.** Elles ne remplacent pas l'avis d'un professionnel.
 
 ## Licence
 
