@@ -9,13 +9,14 @@ Lancement en local (l'API doit tourner sur le port 8000) :
 """
 
 import os
+from pathlib import Path
 
 import requests
 import streamlit as st
 
 API = os.environ.get("PROJETC_API_URL", "http://localhost:8000")
 DELAI = 30
-AVATAR = "🌿"
+LOGO = str(Path(__file__).parent / "logo.png")
 
 
 def pourcent(valeur: float) -> str:
@@ -70,7 +71,7 @@ def afficher_details(reponse: dict) -> None:
 
 
 def afficher(message: dict) -> None:
-    avatar = AVATAR if message["role"] == "assistant" else None
+    avatar = LOGO if message["role"] == "assistant" else None
     with st.chat_message(message["role"], avatar=avatar):
         if "photo" in message:
             st.image(message["photo"], width=240)
@@ -95,8 +96,10 @@ def diagnostiquer(photo, plantes: list[str]) -> dict:
     return {"role": "assistant", "texte": texte_diagnostic(resultat, plantes), "reponse": resultat}
 
 
-st.set_page_config(page_title="Tomato Vision : diagnostic des plantes", page_icon=AVATAR)
-st.title(f"{AVATAR} Diagnostic des plantes")
+st.set_page_config(page_title="Tomato Vision : diagnostic des plantes", page_icon=LOGO)
+st.image(LOGO, width=96)
+st.title("Tomato Vision")
+st.caption("Diagnostic des maladies de plantes à partir d'une photo de feuille")
 
 try:
     plantes = plantes_reconnues()

@@ -11,7 +11,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY --chmod=644 streamlit_app.py .
+COPY --chmod=644 streamlit_app.py logo.png .
 
 RUN useradd --create-home interface
 USER interface
