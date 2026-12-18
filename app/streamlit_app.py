@@ -95,7 +95,7 @@ def diagnostiquer(photo, plantes: list[str]) -> dict:
     return {"role": "assistant", "texte": texte_diagnostic(resultat, plantes), "reponse": resultat}
 
 
-st.set_page_config(page_title="Projet C : diagnostic des plantes", page_icon=AVATAR)
+st.set_page_config(page_title="Tomato Vision : diagnostic des plantes", page_icon=AVATAR)
 st.title(f"{AVATAR} Diagnostic des plantes")
 
 try:

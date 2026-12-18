@@ -1,8 +1,10 @@
-# 🌿 Projet C
+<p align="center">
+  <img src="assets/logo.png" width="160" alt="Logo de Tomato Vision : une tomate aux grands yeux verts">
+</p>
 
-> Nom provisoire, le nom définitif sera choisi plus tard.
+# Tomato Vision
 
-**Projet C** reconnaît une plante et sa maladie à partir d'une simple photo de feuille, sans qu'on lui dise de quelle plante il s'agit.
+**Tomato Vision** reconnaît une plante et sa maladie à partir d'une simple photo de feuille, sans qu'on lui dise de quelle plante il s'agit.
 
 ![Démonstration : une photo de feuille de pommier envoyée dans le chat, diagnostiquée comme atteinte de rouille, avec la fiche conseil](docs/demo.gif)
 
@@ -43,7 +45,7 @@ En production, l'interface et l'API tournent chacune dans un conteneur sur **Azu
 Il faut Docker. Le modèle n'est pas versionné dans le dépôt : on le télécharge depuis Hugging Face, puis on lance l'API et l'interface ensemble.
 
 ```bash
-git clone https://github.com/alexan-farbos/projetc.git && cd projetc
+git clone https://github.com/alexan-farbos/tomato-vision.git && cd tomato-vision
 curl -L --create-dirs -o models/effnet_b0_fonds.onnx \
     https://huggingface.co/alexan-farbos/projetc-diagnostic-plantes/resolve/main/effnet_b0_fonds.onnx
 docker compose up --build   # interface : http://localhost:8501 · API : http://localhost:8000/docs

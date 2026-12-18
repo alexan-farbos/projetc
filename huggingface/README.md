@@ -10,11 +10,11 @@ tags:
   - agriculture
 ---
 
-# Projet C · diagnostic des maladies de feuilles (EfficientNet-B0, ONNX)
+# Tomato Vision · diagnostic des maladies de feuilles (EfficientNet-B0, ONNX)
 
 Modèle de vision qui reconnaît **une plante et sa maladie** à partir d'une photo de feuille, sans qu'on lui indique la plante. Il couvre 6 plantes (tomate, pomme de terre, poivron, maïs, pommier, vigne) et 27 classes maladie ou feuille saine, plus une classe **« autre »** pour les plantes hors périmètre.
 
-Code, données et expériences : [github.com/alexan-farbos/projetc](https://github.com/alexan-farbos/projetc).
+Code, données et expériences : [github.com/alexan-farbos/tomato-vision](https://github.com/alexan-farbos/tomato-vision).
 
 ## Utilisation
 

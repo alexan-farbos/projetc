@@ -37,7 +37,7 @@ async def cycle_de_vie(app: FastAPI):
 
 
 app = FastAPI(
-    title="Projet C",
+    title="Tomato Vision",
     description="Diagnostic des maladies des plantes à partir d'une photo de feuille.",
     version="0.1.0",
     lifespan=cycle_de_vie,
