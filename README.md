@@ -164,6 +164,22 @@ Une interface **Streamlit** (`app/streamlit_app.py`) permet de déposer une phot
 docker compose up --build   # API : http://localhost:8000/docs · interface : http://localhost:8501
 ```
 
+## Intégration et déploiement continus
+
+Le service est en ligne sur **Azure Container Apps** : https://projetc-app.mangorock-4f7263c0.francecentral.azurecontainerapps.io (le premier chargement peut prendre une vingtaine de secondes, le temps que le service démarre).
+
+Le workflow GitHub Actions `.github/workflows/ci.yml` s'exécute à chaque push :
+
+| Étape | Rôle |
+|---|---|
+| `tests` | Installe les dépendances de l'API, télécharge le modèle ONNX depuis Hugging Face et lance `pytest` |
+| `images` | Sur `main`, si les tests passent : construit les images de l'API et de l'interface et les publie sur GitHub Container Registry (`ghcr.io`), étiquetées `latest` et avec l'identifiant du commit |
+| `deploiement` | Met à jour les deux applications Azure avec les images du commit |
+
+Sur Azure, les deux conteneurs partagent un même environnement Container Apps. Seule l'interface est accessible depuis Internet ; l'API n'est joignable que depuis l'environnement. Chaque application s'arrête quand elle ne reçoit plus de visite et redémarre à la première requête.
+
+GitHub Actions se connecte à Azure par OIDC (identité fédérée) : aucun mot de passe n'est stocké, et l'identité utilisée n'a de droits que sur le groupe de ressources du projet.
+
 ## Licence
 
 Code sous licence MIT (voir le fichier `LICENSE`).

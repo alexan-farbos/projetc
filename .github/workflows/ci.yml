@@ -1,6 +1,7 @@
 # Intégration continue : à chaque push ou pull request, lance les tests
 # avec le modèle publié sur Hugging Face. Sur la branche main, construit
-# ensuite les images de l'API et de l'interface et les publie sur GHCR.
+# ensuite les images de l'API et de l'interface, les publie sur GHCR,
+# puis met à jour les deux applications sur Azure Container Apps.
 name: CI
 
 on:
@@ -10,6 +11,7 @@ on:
 
 env:
   REGISTRE: ghcr.io/${{ github.repository_owner }}
+  GROUPE_AZURE: rg-projetc
   MODELE_URL: https://huggingface.co/alexan-farbos/projetc-diagnostic-plantes/resolve/main/effnet_b0_fonds.onnx
 
 jobs:
@@ -80,3 +82,30 @@ jobs:
             ${{ env.REGISTRE }}/projetc-app:${{ github.sha }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,scope=app,mode=max
+
+  deploiement:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Se connecte à Azure (OIDC, sans mot de passe)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Installe l'extension Container Apps
+        run: az extension add --name containerapp --upgrade --only-show-errors
+
+      - name: Déploie la nouvelle version de l'API
+        run: |
+          az containerapp update --name projetc-api --resource-group "$GROUPE_AZURE" \
+            --image "$REGISTRE/projetc-api:${{ github.sha }}" --output none
+
+      - name: Déploie la nouvelle version de l'interface
+        run: |
+          az containerapp update --name projetc-app --resource-group "$GROUPE_AZURE" \
+            --image "$REGISTRE/projetc-app:${{ github.sha }}" --output none
